@@ -1,0 +1,318 @@
+{% style %}
+.text-image-reviews {
+  {% if section.settings.bg_type == 'image' and section.settings.bg_image != blank %}
+    background: url({{ section.settings.bg_image | image_url }}) center/cover no-repeat;
+  {% else %}
+    background-color: {{ section.settings.bg_color }};
+  {% endif %}
+  padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+}
+
+.tir-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns:
+    {% if section.settings.image_position == 'left' %} 1fr 1fr {% else %} 1fr 1fr {% endif %};
+  gap: 40px;
+  align-items: center;
+}
+
+.tir-content {
+  order: {% if section.settings.image_position == 'right' %}1{% else %}2{% endif %};
+}
+
+.tir-image {
+  order: {% if section.settings.image_position == 'right' %}2{% else %}1{% endif %};
+}
+
+.tir-image img {
+  width: 100%;
+  height: auto;
+  border-radius:
+    {{ section.settings.radius_tl }}px
+    {{ section.settings.radius_tr }}px
+    {{ section.settings.radius_br }}px
+    {{ section.settings.radius_bl }}px;
+  aspect-ratio:
+    {% if section.settings.image_shape == 'square' %}1/1{% endif %}
+    {% if section.settings.image_shape == 'portrait' %}3/4{% endif %}
+    {% if section.settings.image_shape == 'landscape' %}16/9{% endif %};
+}
+
+.tir-content h2 {
+  font-size: {{ section.settings.heading_size }}px;
+  color: {{ section.settings.heading_color }};
+}
+
+.tir-content p {
+  font-size: {{ section.settings.text_size }}px;
+  color: {{ section.settings.text_color }};
+  margin: 15px 0;
+}
+
+.tir-btn {
+  display: inline-block;
+  padding: 12px 30px;
+  color:white;
+  border-radius: {{ section.settings.button_radius }}px;
+  color: {{ section.settings.button_text_color }};
+  text-decoration: none;
+  font-size: {{ section.settings.button_size }}px;
+  background: linear-gradient(
+    {{ section.settings.gradient_direction }},
+    {{ section.settings.gradient_color_1 }},
+    {{ section.settings.gradient_color_2 }}
+  );
+}
+
+.tir-under-text {
+  margin-top: 8px;
+  text-decoration: underline;
+  font-size: {{ section.settings.under_text_size }}px;
+  color: {{ section.settings.under_text_color }};
+}
+
+
+.tir-reviews {
+  margin-top: 50px;
+  text-align: center;
+  position: relative;
+}
+
+.review-slide {
+  display: none;
+  max-width: 700px;
+  margin: auto;
+}
+
+.review-slide.active {
+  display: block;
+}
+
+.review-text {
+  color: {{ section.settings.review_text_color }};
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.review-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.review-name {
+  color: {{ section.settings.review_name_color }};
+}
+
+.review-dot {
+  color: {{ section.settings.review_dot_color }};
+  font-weight: bold;
+}
+
+.review-date {
+  color: {{ section.settings.review_date_color }};
+}
+
+.review-stars {
+  margin-bottom: 6px;
+}
+
+.review-stars span {
+  color: {{ section.settings.star_color }};
+  font-size: 18px;
+}
+
+
+.review-slider-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.review-pointer {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .tir-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .tir-image img {
+    border-radius:
+      {{ section.settings.radius_tl_m }}px
+      {{ section.settings.radius_tr_m }}px
+      {{ section.settings.radius_br_m }}px
+      {{ section.settings.radius_bl_m }}px;
+  }
+}
+{% endstyle %}
+
+<section class="text-image-reviews">
+  <div class="tir-inner">
+    <div class="tir-image">
+      {% if section.settings.image %}
+        <img src="{{ section.settings.image | image_url }}" alt="">
+      {% endif %}
+    </div>
+
+    <div class="tir-content">
+      <h2>{{ section.settings.heading }}</h2>
+      <p>{{ section.settings.text }}</p>
+
+      {% if section.settings.button_label != blank %}
+        <a href="{{ section.settings.button_link }}" class="tir-btn">
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+
+      {% if section.settings.under_text != blank %}
+        <div class="tir-under-text">{{ section.settings.under_text }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if section.blocks.size > 0 %}
+  <div class="tir-reviews">
+  {% for block in section.blocks %}
+    <div class="review-slide {% if forloop.first %}active{% endif %}">
+      
+      <!-- Review Text -->
+      <div class="review-text">{{ block.settings.text }}</div>
+
+     
+      <div class="review-meta">
+        {% if block.settings.rating %}
+          {% for i in (1..block.settings.rating) %}
+            <span class="review-stars">★</span>
+          {% endfor %}
+        {% endif %}
+
+        {% if block.settings.name != blank %}
+          <span class="review-name">{{ block.settings.name }}</span>
+        {% endif %}
+
+        {% if block.settings.name != blank and block.settings.date != blank %}
+          <span class="review-dot">+</span>
+        {% endif %}
+
+        {% if block.settings.date != blank %}
+          <span class="review-date">{{ block.settings.date }}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- Slider pointers -->
+  <div class="review-slider-controls">
+    {% for block in section.blocks %}
+      <span class="review-pointer {% if forloop.first %}active{% endif %}">●</span>
+    {% endfor %}
+  </div>
+</div>
+
+
+  {% endif %}
+</section>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.review-slide');
+  const pointers = document.querySelectorAll('.review-pointer');
+  if(slides.length <= 1) return;
+
+  let i = 0;
+
+  function showSlide(index){
+    slides.forEach(s => s.classList.remove('active'));
+    pointers.forEach(p => p.classList.remove('active'));
+    slides[index].classList.add('active');
+    pointers[index].classList.add('active');
+  }
+
+  pointers.forEach((p, index) => {
+    p.addEventListener('click', () => {
+      i = index;
+      showSlide(i);
+    });
+  });
+
+  setInterval(()=>{
+    i = (i + 1) % slides.length;
+    showSlide(i);
+  }, 4000);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Text image with reviews",
+  "settings": [
+    { "type": "select", "id": "bg_type", "label": "Background Type", "options": [
+      { "value": "color", "label": "Color" },
+      { "value": "image", "label": "Image" }
+    ], "default": "color" },
+    { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#ffffff" },
+    { "type": "image_picker", "id": "bg_image", "label": "Background Image" },
+
+    { "type": "image_picker", "id": "image", "label": "Side Image" },
+    { "type": "select", "id": "image_position", "label": "Image Position", "options": [
+      { "value": "left", "label": "Left" },
+      { "value": "right", "label": "Right" }
+    ], "default": "right" },
+
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "color", "id": "heading_color", "label": "Heading Color", "default": "#000000" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+
+    { "type": "text", "id": "button_label", "label": "Button Text" },
+    { "type": "url", "id": "button_link", "label": "Button Link" },
+    { "type": "range", "id": "button_radius", "label": "Button Border Radius", "min": 0, "max": 100, "step": 1, "default": 30 },
+
+    { "type": "text", "id": "under_text", "label": "Under Button Text" },
+    { "type": "color", "id": "under_text_color", "label": "Under Text Color", "default": "#000000" },
+    { "type": "range", "id": "under_text_size", "label": "Under Text Size", "min": 10, "max": 18, "step": 1, "default": 12 },
+
+    { "type": "color", "id": "gradient_color_1", "label": "Button Gradient Color 1", "default": "#6b4eff" },
+    { "type": "color", "id": "gradient_color_2", "label": "Button Gradient Color 2", "default": "#9f7aea" },
+    { "type": "select", "id": "gradient_direction", "label": "Gradient Direction", "options": [
+      { "value": "to right", "label": "Left → Right" },
+      { "value": "to bottom", "label": "Top → Bottom" }
+    ], "default": "to right" },
+
+    { "type": "color", "id": "review_text_color", "label": "Review Text Color", "default": "#000000" },
+    { "type": "color", "id": "review_name_color", "label": "Reviewer Name Color", "default": "#000000" },
+    { "type": "color", "id": "review_date_color", "label": "Review Date Color", "default": "#666666" },
+    { "type": "color", "id": "review_dot_color", "label": "Dot Color", "default": "#999999" },
+    { "type": "color", "id": "star_color", "label": "Star Color", "default": "#000000" },
+
+    { "type": "range", "id": "padding_top", "label": "Padding Top", "min": 20, "max": 150, "step": 5, "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding Bottom", "min": 20, "max": 150, "step": 5, "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "text", "id": "date", "label": "Date" },
+        { "type": "textarea", "id": "text", "label": "Review Text" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Text image with reviews" }
+  ]
+}
+{% endschema %}
